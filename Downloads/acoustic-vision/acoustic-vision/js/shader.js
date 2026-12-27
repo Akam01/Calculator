@@ -7,6 +7,7 @@ export const MAX_WAVES = RAIN_SLOTS + OTHER_SLOTS;
 const vec4s = () => Array.from({ length: MAX_WAVES }, () => new THREE.Vector4(0, -100, 0, 0));
 export const uniforms = {
   uTime:  { value: 0 },
+  uDotsEnabled: { value: 0 },
   uWaveA: { value: vec4s() }, // origin.xyz, start time
   uWaveB: { value: vec4s() }, // speed, range, fade, detail
   uWaveC: { value: vec4s() }, // colour * power
@@ -24,6 +25,7 @@ void main() {
 
 const fragmentShader = `
 uniform float uTime;
+uniform float uDotsEnabled;
 uniform vec4 uWaveA[${MAX_WAVES}], uWaveB[${MAX_WAVES}], uWaveC[${MAX_WAVES}];
 varying vec3 vPos;
 varying vec3 vNormal;
@@ -37,7 +39,7 @@ void main() {
   vec2 uv = an.y > 0.6 ? vPos.xz : (an.x > an.z ? vPos.zy : vPos.xy);
   float px = fwidth(uv.x) + fwidth(uv.y);              // anti-shimmer
   float d0 = length(fract(uv * 4.0) - 0.5) / 4.0;
-  float dots = (1.0 - smoothstep(0.018, 0.018 + px, d0)) * clamp(1.5 - px * 8.0, 0.0, 1.0);
+  float dots = uDotsEnabled * (1.0 - smoothstep(0.018, 0.018 + px, d0)) * clamp(1.5 - px * 8.0, 0.0, 1.0);
 #endif
   for (int i = 0; i < ${MAX_WAVES}; i++) {
     vec4 a = uWaveA[i], b = uWaveB[i];

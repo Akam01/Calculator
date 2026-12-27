@@ -4,6 +4,7 @@ import { Waves } from './waves.js';
 import { AudioEngine } from './audio.js';
 import { Player } from './player.js';
 import { Sources } from './sources.js';
+import { uniforms } from './shader.js';
 
 const renderer = new THREE.WebGLRenderer({ powerPreference: 'high-performance' });
 document.body.prepend(renderer.domElement);
@@ -70,6 +71,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyR') sources.toggle('rain');
   if (e.code === 'KeyF') sources.toggle('walker');
   if (e.code === 'KeyM') sources.toggle('drip');
+  if (e.code === 'KeyV') uniforms.uDotsEnabled.value = 1 - uniforms.uDotsEnabled.value;
   if (e.code === 'KeyQ') { quality = (quality + 1) % QUALITY.length; resize(); }
 });
 
