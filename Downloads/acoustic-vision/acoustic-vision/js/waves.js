@@ -35,14 +35,21 @@ export class Waves {
     uniforms.uWaveC.value[i].set(...s.color.map(c => c * s.power), 0);
 
     const shell = this.shells[i];
+    if (type === 'heartbeat') {
+      shell.visible = false;
+      shell.userData = { type };
+      return;
+    }
+
     shell.position.copy(origin);
     shell.material.color.setRGB(...s.color, THREE.SRGBColorSpace);
-    shell.userData = { start: time, speed: s.speed, range: s.range, power: s.power };
+    shell.userData = { type, start: time, speed: s.speed, range: s.range, power: s.power };
   }
 
   update(time) {
     uniforms.uTime.value = time;
     for (const shell of this.shells) {
+      if (shell.userData.type === 'heartbeat') continue;
       const { start, speed, range, power } = shell.userData;
       const radius = (time - start) * speed;
       shell.visible = this.showShells && radius < range;

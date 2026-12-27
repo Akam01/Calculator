@@ -89,7 +89,7 @@ renderer.setAnimationLoop(now => {
       const p = camera.position;
       emit('land', new THREE.Vector3(p.x, 0.1, p.z));
     });
-    sources.update(dt);
+    sources.update(dt, camera.position);
   }
   audio.setListener(camera.position, camera.getWorldDirection(forward));
   waves.update(time);

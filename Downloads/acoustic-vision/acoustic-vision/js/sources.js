@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+const HEARTBEAT_INTERVAL = 0.95;
+
 // Automatic sound sources: rain (R), a second walker (F), a dripping pipe (M).
 export class Sources {
   constructor(solids, emit) {
@@ -8,11 +10,12 @@ export class Sources {
     this.on = { rain: false, walker: false, drip: false };
     this.timer = { rain: 0, walker: 0, drip: 0 };
     this.angle = 0;
+    this.heartbeatTimer = HEARTBEAT_INTERVAL;
   }
 
   toggle(name) { this.on[name] = !this.on[name]; }
 
-  update(dt) {
+  update(dt, playerPosition) {
     this.every('rain', 0.1, dt, () => {
       const x = Math.random() * 19 - 9.5, z = Math.random() * 19 - 9.5;
       // Land on top of whatever is under this point.
@@ -26,6 +29,12 @@ export class Sources {
       this.emit('walker', new THREE.Vector3(Math.cos(this.angle) * 7.5, 0.1, Math.sin(this.angle) * 7.5));
     });
     this.every('drip', 1.6, dt, () => this.emit('drip', new THREE.Vector3(8.6, 0.1, -8.6)));
+
+    this.heartbeatTimer -= dt;
+    if (this.heartbeatTimer <= 0) {
+      this.heartbeatTimer = HEARTBEAT_INTERVAL;
+      this.emit('heartbeat', playerPosition.clone());
+    }
   }
 
   every(name, interval, dt, fire) {

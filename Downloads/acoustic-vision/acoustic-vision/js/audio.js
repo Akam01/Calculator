@@ -1,4 +1,6 @@
 // Every sound is synthesised, so there are no audio files. PannerNode places it in 3D.
+const HEARTBEAT_VOLUME = 0.035;
+
 export class AudioEngine {
   start() {
     if (this.ctx) return this.ctx.resume();
@@ -14,6 +16,11 @@ export class AudioEngine {
 
   play(type, pos) {
     if (!this.ctx) return;
+    if (type === 'heartbeat') {
+      this.playHeartbeat(pos);
+      return;
+    }
+
     // [filter type, frequency Hz, duration s, volume]
     const recipe = {
       tap: ['bandpass', 1800, 0.12, 1.2], clap: ['highpass', 1500, 0.18, 0.7],
@@ -37,6 +44,27 @@ export class AudioEngine {
     });
     source.connect(filter).connect(gain).connect(panner).connect(this.ctx.destination);
     source.start(t, Math.random() * 0.2, duration);
+  }
+
+  playHeartbeat(pos) {
+    const t = this.ctx.currentTime;
+    const panner = new PannerNode(this.ctx, {
+      positionX: pos.x, positionY: pos.y, positionZ: pos.z, refDistance: 2,
+    });
+    panner.connect(this.ctx.destination);
+
+    // Two softly enveloped, low-passed noise pulses make one lub-dub beat.
+    for (const [offset, duration, strength] of [[0, 0.12, 1], [0.17, 0.14, 0.65]]) {
+      const start = t + offset;
+      const source = new AudioBufferSourceNode(this.ctx, { buffer: this.noise });
+      const filter = new BiquadFilterNode(this.ctx, { type: 'lowpass', frequency: 140, Q: 1 });
+      const gain = new GainNode(this.ctx, { gain: 0.0001 });
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(HEARTBEAT_VOLUME * strength, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      source.connect(filter).connect(gain).connect(panner);
+      source.start(start, Math.random() * 0.2, duration);
+    }
   }
 
   setListener(p, f) {
