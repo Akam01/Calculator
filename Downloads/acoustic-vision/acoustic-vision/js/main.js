@@ -85,6 +85,9 @@ renderer.setAnimationLoop(now => {
     player.update(dt, sneaking => {
       const p = camera.position;
       emit(sneaking ? 'sneak' : 'step', new THREE.Vector3(p.x, 0.1, p.z));
+    }, () => {
+      const p = camera.position;
+      emit('land', new THREE.Vector3(p.x, 0.1, p.z));
     });
     sources.update(dt);
   }

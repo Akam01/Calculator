@@ -18,6 +18,7 @@ export class AudioEngine {
     const recipe = {
       tap: ['bandpass', 1800, 0.12, 1.2], clap: ['highpass', 1500, 0.18, 0.7],
       thud: ['lowpass', 140, 0.7, 2.0],   step: ['lowpass', 500, 0.14, 0.8],
+      land: ['lowpass', 220, 0.22, 0.75],
       sneak: ['lowpass', 400, 0.1, 0.25], rain: ['bandpass', 4500, 0.04, 0.25],
       walker: ['lowpass', 600, 0.15, 1.0], drip: ['bandpass', 1100, 0.09, 1.5],
     }[type];
